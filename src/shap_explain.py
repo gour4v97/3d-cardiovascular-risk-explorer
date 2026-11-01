@@ -1,7 +1,10 @@
 """Model-specific SHAP helpers for API explanations and reproducible summaries.
 
-SHAP is calculated on the selected base model before sigmoid calibration. The API labels
-this clearly because calibrated probabilities and raw-model SHAP values differ by design.
+SHAP is calculated on the selected base model before sigmoid calibration. Two
+disclosures matter when reading the values: (1) calibrated probabilities and
+raw-model SHAP values differ by design (the API labels this in `scale`), and
+(2) the explained model is the first calibration-fold submodel, fit on about
+80% of the delivered model's training data — not the full-data ensemble.
 """
 from pathlib import Path
 from functools import lru_cache
@@ -72,7 +75,7 @@ def explain_features(target: str, features: dict) -> dict:
     contributions.sort(key=lambda item:abs(item["contribution"]),reverse=True)
     positive=sorted((item for item in contributions if item["contribution"]>0),key=lambda item:item["contribution"],reverse=True)[:5]
     negative=sorted((item for item in contributions if item["contribution"]<0),key=lambda item:item["contribution"])[:5]
-    return {"target":target,"method":"LinearExplainer" if artifact["model_name"]=="logistic_regression" else "TreeExplainer","scale":"raw model output before sigmoid calibration","top_positive":positive,"top_negative":negative,"contributions":contributions}
+    return {"target":target,"method":"LinearExplainer" if artifact["model_name"]=="logistic_regression" else "TreeExplainer","scale":"raw model output before sigmoid calibration (first calibration-fold submodel, fit on ~80% of the training data)","top_positive":positive,"top_negative":negative,"contributions":contributions}
 
 def write_global_summaries() -> None:
     df=pd.read_csv(ROOT/"data/raw/dataset.csv")

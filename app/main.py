@@ -22,13 +22,6 @@ from predict import predict_patient_with_ranges
 
 DISCLAIMER = "Decision support and education only. Not a diagnosis. Not a substitute for angiography or clinical judgment."
 TARGETS = ("CAD", "LAD", "LCX", "RCA")
-FORBIDDEN = {"Cath", "LAD", "LCX", "RCA"}
-GROUPS = {
-    "Demographics": {"Age", "Weight", "Length", "Sex", "BMI"},
-    "History and symptoms": {"DM", "HTN", "Current Smoker", "EX-Smoker", "FH", "Obesity", "CRF", "CVA", "Airway disease", "Thyroid Disease", "CHF", "DLP", "Typical Chest Pain", "Dyspnea", "Function Class", "Atypical", "Nonanginal", "Exertional CP", "LowTH Ang"},
-    "Examination and ECG": {"BP", "PR", "Edema", "Weak Peripheral Pulse", "Lung rales", "Systolic Murmur", "Diastolic Murmur", "Q Wave", "St Elevation", "St Depression", "Tinversion", "LVH", "Poor R Progression", "BBB"},
-    "Labs and echo": {"FBS", "CR", "TG", "LDL", "HDL", "BUN", "ESR", "HB", "K", "Na", "WBC", "Lymph", "Neut", "PLT", "EF-TTE", "Region RWMA", "VHD"},
-}
 
 class PredictionRequest(BaseModel):
     features: dict[str, Any]
@@ -64,8 +57,30 @@ def feature_specs() -> dict[str, dict[str, Any]]:
 def thresholds() -> dict[str, float]:
     return json.loads((ROOT / "reports/thresholds.json").read_text())["thresholds"]
 
-def group_for(column: str) -> str:
-    return next((group for group, columns in GROUPS.items() if column in columns), "Other")
+def validate_features(features: dict[str, Any]) -> None:
+    """Reject nulls, out-of-range numerics, and unknown categories with 422.
+
+    Without this, the median imputer and the handle_unknown="ignore" one-hot
+    encoder would silently turn bad input into a confident wrong prediction
+    with HTTP 200.
+    """
+    df = dataset()
+    violations: dict[str, str] = {}
+    for column, value in features.items():
+        if value is None:
+            violations[column] = "value is null; every feature is required"
+        elif pd.api.types.is_numeric_dtype(df[column]):
+            low, high = float(df[column].min()), float(df[column].max())
+            if isinstance(value, bool) or not isinstance(value, (int, float)):
+                violations[column] = f"expected a number in [{low}, {high}]"
+            elif not low <= float(value) <= high:
+                violations[column] = f"{value} is outside the dataset range [{low}, {high}]"
+        else:
+            choices = sorted(str(v) for v in df[column].dropna().unique())
+            if not isinstance(value, str) or value not in choices:
+                violations[column] = f"unknown category; expected one of {choices}"
+    if violations:
+        raise HTTPException(status_code=422, detail={"invalid": violations})
 
 def explanation_for(target: str, features: dict[str, Any]) -> dict[str, Any]:
     # SHAP imports are intentionally lazy: prediction-only requests should start quickly.
@@ -122,6 +137,7 @@ def predict(request: PredictionRequest) -> dict[str, Any]:
     unexpected = sorted(set(request.features) - expected)
     if missing or unexpected:
         raise HTTPException(status_code=422, detail={"missing": missing, "unexpected": unexpected})
+    validate_features(request.features)
     try:
         probabilities = predict_patient_with_ranges(request.features)
     except (TypeError, ValueError) as error:
@@ -141,6 +157,7 @@ def explain(target: str, request: PredictionRequest) -> dict[str, Any]:
     missing=sorted(set(feature_columns())-set(request.features))
     if missing:
         raise HTTPException(status_code=422, detail={"missing":missing})
+    validate_features(request.features)
     return {"explanation":explanation_for(target,request.features),"disclaimer":DISCLAIMER}
 
 app.mount("/", StaticFiles(directory=ROOT / "web", html=True), name="web")

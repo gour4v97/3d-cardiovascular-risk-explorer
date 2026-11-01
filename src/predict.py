@@ -1,7 +1,9 @@
 from pathlib import Path
+from functools import lru_cache
 import io
 import joblib,pandas as pd
 ROOT=Path(__file__).resolve().parents[1]
+@lru_cache(maxsize=8)
 def _load_artifact(target:str):
     """Load a model artifact, reassembling from chunks if stored split."""
     base=ROOT/"models"/f"{target}_model.joblib"
