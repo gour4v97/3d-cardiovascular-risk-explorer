@@ -1,6 +1,16 @@
+<div align="center">
+
+<img src="assets/logo.png" alt="3D Cardiovascular Risk Explorer Logo" width="96" />
+
 # 3D Cardiovascular Risk Explorer
 
 Live demo: https://3d-cardiovascular-risk-explorer-pgd4.vercel.app
+
+<br/>
+
+<img src="assets/poster.jpg" alt="3D Cardiovascular Risk Explorer Background Poster" width="92%" />
+
+</div>
 
 An educational web app that estimates coronary-stenosis likelihood for CAD, LAD, LCX and RCA from 54 clinical features, shows the three vessels on an anatomical 3D heart, and explains each model output with SHAP contributions. It is not a diagnostic device and must not be used for clinical decision-making.
 
