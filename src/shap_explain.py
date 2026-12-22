@@ -8,7 +8,6 @@ raw-model SHAP values differ by design (the API labels this in `scale`), and
 """
 from pathlib import Path
 from functools import lru_cache
-import joblib
 import numpy as np
 import pandas as pd
 import shap

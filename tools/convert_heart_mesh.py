@@ -13,7 +13,7 @@ normalised as described in the transform below). The source zips are not
 vendored in git; the converted JSON files are, under the same CC BY-SA 2.1 JP
 terms as the source mesh (see assets/ASSETS.md).
 """
-import argparse, sys, zipfile, re, json, pathlib
+import argparse, zipfile, re, json, pathlib
 parser = argparse.ArgumentParser()
 parser.add_argument("partof_zip")
 parser.add_argument("region_zip")

@@ -1,5 +1,4 @@
-# Vercel entrypoint: the same API as api/app.py, kept as a separate file
-# because Vercel's FastAPI mode expects the app at app/main.py.
+# Vercel entrypoint; same API as api/app.py (Vercel expects the app here).
 from __future__ import annotations
 
 import json

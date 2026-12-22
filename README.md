@@ -16,16 +16,7 @@ An educational web app that estimates coronary-stenosis likelihood for CAD, LAD,
 
 ## Results
 
-Validated with nested repeated stratified 5-fold cross-validation on 303 UCI Z-Alizadeh Sani records (5 outer repeats, 25 outer folds):
-
-| Target | Model | ROC-AUC |
-| --- | --- | ---: |
-| CAD | Logistic regression | 0.919 |
-| LAD | Random forest | 0.848 |
-| LCX | Random forest | 0.725 |
-| RCA | Logistic regression | 0.704 |
-
-CAD and LAD meet the project's internal targets (0.85 / 0.80). LCX and RCA do not meet their 0.75 target, and are retained to report the full result rather than selectively presenting models. These are internal resampling estimates only: there is no external, temporal, or prospective validation.
+Nested repeated stratified 5-fold cross-validation on 303 UCI Z-Alizadeh Sani records (mean outer-fold ROC-AUC): CAD 0.919, LAD 0.848, LCX 0.725, RCA 0.704. CAD and LAD meet the project's internal targets (0.85 / 0.80); LCX and RCA do not meet their 0.75 target and are retained to report the full result rather than selectively presenting models. These are internal resampling estimates only — no external, temporal, or prospective validation. Validation design and limitations: [MODEL_CARD.md](MODEL_CARD.md).
 
 ## Run locally
 
@@ -47,9 +38,6 @@ Open http://localhost:8000. The training script regenerates model artifacts and 
 pip install -r requirements.txt -r requirements-dev.txt
 pytest -q
 ```
-
-The committed model binaries are enough to run the whole suite without a
-training run; `python src/train.py` regenerates them after pipeline changes.
 
 GitHub Actions runs the test suite on Python 3.12 and 3.13 for pushes and pull requests.
 
@@ -74,4 +62,4 @@ The API is stateless and stores no patient data. The operating threshold is fixe
 
 ## Limits
 
-Small, single-source data make estimates uncertain. There is no external validation, independent calibration assessment, subgroup/fairness analysis, decision-curve analysis, or prospective evaluation. CAD and vessel models are trained independently, so they can disagree; the app flags material discrepancies. SHAP contributions describe model behaviour, not causation. This is an educational prototype, not a diagnosis and not a substitute for angiography or clinical judgement.
+Small, single-source data; no external validation, subgroup/fairness analysis, or prospective evaluation. CAD and vessel models are trained independently and can disagree; the app flags material discrepancies. SHAP contributions describe model behaviour, not causation. This is an educational prototype, not a diagnosis and not a substitute for angiography or clinical judgement. Full list: [MODEL_CARD.md](MODEL_CARD.md).

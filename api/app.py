@@ -1,5 +1,4 @@
-# Local entrypoint: run with `uvicorn api.app:app`. The Vercel entrypoint
-# (app/main.py) is the same API, kept separate because Vercel expects app/main.py.
+# Local entrypoint (`uvicorn api.app:app`); app/main.py is the same API for Vercel.
 from __future__ import annotations
 
 import json
